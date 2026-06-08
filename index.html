@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Selvin Alvarez | Liderazgo & Equipos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Space Grotesk', sans-serif; background-color: #050a14; color: #eef5ff; overflow-x: hidden; scroll-behavior: smooth; }
+        #canvas-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 30%, rgba(5,10,20,0.75), rgba(2,5,12,0.85)); z-index: 1; pointer-events: none; }
+        .container { position: relative; z-index: 2; max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem; }
+        nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 3rem; background: rgba(10, 20, 35, 0.6); backdrop-filter: blur(20px); border-radius: 80px; padding: 0.8rem 2rem; border: 1px solid rgba(0, 255, 255, 0.4); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+        .nav-btn { background: transparent; border: none; font-size: 1rem; font-weight: 500; padding: 0.6rem 1.5rem; border-radius: 60px; color: #ccf4ff; cursor: pointer; transition: all 0.3s ease; font-family: 'Space Grotesk', sans-serif; }
+        .nav-btn i { margin-right: 8px; }
+        .nav-btn:hover { background: rgba(0, 255, 255, 0.2); color: #0ff; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0, 255, 255, 0.5); }
+        .nav-btn.active { background: linear-gradient(120deg, #00c6ff, #0072ff); color: white; box-shadow: 0 0 20px #00a6ff; }
+        .page { display: none; animation: fadeSlideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards; }
+        .page.active-page { display: block; }
+        @keyframes fadeSlideUp { 0% { opacity: 0; transform: translateY(30px); filter: blur(5px);} 100% { opacity: 1; transform: translateY(0); filter: blur(0);} }
+        .card { background: rgba(15, 25, 45, 0.55); backdrop-filter: blur(16px); border-radius: 32px; padding: 2rem; margin-bottom: 2rem; border: 1px solid rgba(0, 255, 255, 0.3); transition: all 0.4s ease; }
+        .card:hover { transform: translateY(-5px); border-color: #0ff; box-shadow: 0 0 30px rgba(0, 255, 255, 0.15); }
+        h1 { font-size: 3.5rem; font-weight: 700; background: linear-gradient(135deg, #FFFFFF, #4d9eff, #00ffff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        h2 { font-size: 2rem; border-left: 5px solid #0ff; padding-left: 1rem; margin-bottom: 1.8rem; background: linear-gradient(90deg, #ffffff, #aaf0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .folders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-top: 1rem; }
+        .folder-card { background: rgba(20, 30, 55, 0.7); backdrop-filter: blur(12px); border-radius: 20px; padding: 1.5rem; cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(0, 255, 255, 0.4); text-align: center; }
+        .folder-card:hover { transform: translateY(-8px); border-color: #0ff; box-shadow: 0 0 25px rgba(0, 255, 255, 0.3); }
+        .folder-icon { font-size: 3.5rem; filter: drop-shadow(0 0 6px rgba(0,255,255,0.6)); }
+        .folder-card h3 { margin: 0.8rem 0 0.5rem; font-size: 1.4rem; }
+        .folder-badge { background: #0ff22d30; border-radius: 30px; padding: 0.2rem 1rem; font-size: 0.7rem; display: inline-block; }
+        .sheet-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: visibility 0.2s, opacity 0.3s ease; }
+        .sheet-overlay.active { visibility: visible; opacity: 1; }
+        .sheet-card { background: rgba(10, 20, 35, 0.98); backdrop-filter: blur(20px); border-radius: 32px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 2rem; border: 1px solid #0ff; box-shadow: 0 0 50px rgba(0, 255, 255, 0.4); transform: scale(0.8) translateY(40px); transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2); position: relative; }
+        .sheet-overlay.active .sheet-card { transform: scale(1) translateY(0); }
+        .close-sheet { position: absolute; top: 1rem; right: 1.5rem; font-size: 1.8rem; cursor: pointer; color: #ff6680; transition: 0.2s; }
+        .tech-tag { background: rgba(0, 255, 255, 0.2); border: 1px solid cyan; border-radius: 30px; padding: 0.2rem 0.9rem; font-size: 0.8rem; display: inline-block; margin: 0.2rem; }
+        .skill-chip { background: rgba(0, 255, 255, 0.15); border-radius: 40px; padding: 0.4rem 1.2rem; display: inline-block; margin: 0.3rem; border: 1px solid rgba(0,255,255,0.3); }
+        .profile-photo { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 3px solid #0ff; box-shadow: 0 0 30px rgba(0,255,255,0.3); }
+        .btn-neon { background: transparent; border: 1px solid cyan; border-radius: 40px; padding: 0.6rem 1.8rem; color: cyan; cursor: pointer; font-family: inherit; transition: 0.3s; font-weight: 600; }
+        .btn-neon:hover { background: cyan; color: #010514; box-shadow: 0 0 20px cyan; }
+        .leadership-timeline { display: flex; flex-direction: column; gap: 1.5rem; }
+        .tl-item { display: flex; gap: 1.2rem; padding: 1.2rem; background: rgba(0, 255, 255, 0.05); border-radius: 24px; border-left: 4px solid #0ff; transition: 0.3s; }
+        .tl-item:hover { background: rgba(0, 255, 255, 0.12); transform: translateX(5px); }
+        .tl-icon { font-size: 2.2rem; min-width: 55px; text-align: center; }
+        .quote-block { background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 100, 255, 0.05)); border-radius: 24px; padding: 1.8rem; text-align: center; border: 1px solid rgba(0, 255, 255, 0.4); margin-top: 1rem; }
+        .comment-form { background: rgba(0, 255, 255, 0.08); border-radius: 24px; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid rgba(0, 255, 255, 0.3); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.8rem 1rem; background: rgba(10, 20, 35, 0.8); border: 1px solid rgba(0, 255, 255, 0.4); border-radius: 16px; color: white; font-family: inherit; font-size: 0.9rem; transition: 0.3s; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #0ff; box-shadow: 0 0 15px rgba(0, 255, 255, 0.3); }
+        .rating-select { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+        .star-rating { font-size: 1.5rem; color: #ffcc44; cursor: pointer; transition: 0.1s; }
+        .btn-submit { background: linear-gradient(135deg, #00c6ff, #0072ff); border: none; padding: 0.7rem 1.5rem; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .comment-card { background: linear-gradient(145deg, rgba(20, 35, 60, 0.8), rgba(10, 20, 40, 0.8)); border-radius: 24px; padding: 1.5rem; margin-bottom: 1.2rem; border: 1px solid rgba(0, 255, 255, 0.3); }
+        .comment-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .comment-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, #0ff, #0066ff); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; color: white; }
+        .rating-stars { color: #ffcc44; letter-spacing: 2px; margin-left: 0.5rem; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .metric-card { text-align: center; padding: 1rem; background: rgba(0, 255, 255, 0.05); border-radius: 20px; }
+        .metric-number { font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, #fff, #0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .progress-bar-container { background: rgba(255,255,255,0.1); border-radius: 20px; height: 8px; overflow: hidden; margin-top: 0.5rem; }
+        .progress-bar { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #0ff, #0066ff); width: 0%; }
+        .empty-comments { text-align: center; padding: 2rem; background: rgba(0, 255, 255, 0.05); border-radius: 24px; border: 1px dashed rgba(0, 255, 255, 0.3); }
+        footer { text-align: center; margin-top: 4rem; padding: 1.5rem; border-top: 1px solid rgba(0,255,255,0.2); }
+        @media (max-width: 750px) { .container { padding: 1rem; } h1 { font-size: 2.2rem; } .nav-btn { padding: 0.4rem 0.8rem; font-size: 0.75rem; } }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-bg"></canvas>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <nav>
+            <button class="nav-btn active" data-page="home"><i class="fas fa-home"></i> Inicio</button>
+            <button class="nav-btn" data-page="presentacion"><i class="fas fa-user-astronaut"></i> Perfil</button>
+            <button class="nav-btn" data-page="competencias"><i class="fas fa-folder-open"></i> Competencias</button>
+            <button class="nav-btn" data-page="reflexion"><i class="fas fa-brain"></i> Reflexión</button>
+            <button class="nav-btn" data-page="valores"><i class="fas fa-comments"></i> Co-evaluación</button>
+        </nav>
+
+        <div id="home" class="page active-page">
+            <div class="card" style="text-align: center;">
+                <i class="fas fa-users" style="font-size: 4rem; color: #0ff;"></i>
+                <h1>Selvin Estuardo <span style="color:#0ff;">Alvarez Juárez</span></h1>
+                <p style="font-size: 1.2rem; max-width: 700px; margin: 1rem auto;">Técnico en Informática | Liderazgo, Trabajo en Equipo y Resolución de Conflictos</p>
+                <div style="margin: 1.5rem 0;"><span class="skill-chip"><i class="fas fa-chalkboard-user"></i> Liderazgo</span><span class="skill-chip"><i class="fas fa-handshake"></i> Trabajo en Equipo</span><span class="skill-chip"><i class="fas fa-scale-balanced"></i> Resolución de Conflictos</span></div>
+                <button class="btn-neon" id="exploreCompetencias"><i class="fas fa-folder-open"></i> Explorar competencias</button>
+            </div>
+            <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem;">
+                <div class="card"><i class="fas fa-graduation-cap" style="font-size:2rem; color:cyan;"></i><h3>Formación</h3><p>Técnico en Informática (Graduado)<br>Licenciatura en Tecnología de Sistemas Informáticos - Universidad del Valle de Guatemala</p></div>
+                <div class="card"><i class="fas fa-bullseye" style="font-size:2rem; color:cyan;"></i><h3>Habilidades Blandas</h3><p>Comunicación asertiva • Mediación • Toma de decisiones • Empatía • Delegación efectiva</p></div>
+            </div>
+        </div>
+
+        <div id="presentacion" class="page">
+            <div class="card" style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: center;">
+                <img src="yo.jpg" alt="Foto de perfil" class="profile-photo" id="profileImg">
+                <div>
+                    <h2>Selvin Estuardo Alvarez Juárez</h2>
+                    <p><i class="fas fa-envelope"></i> ea9493088@gmail.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> San Francisco El Alto, Totonicapán, Guatemala</p>
+                    <p><i class="fas fa-graduation-cap"></i> Técnico en Informática | Estudiante de Licenciatura en Tecnología de Sistemas Informáticos - UVG</p>
+                    <div style="margin-top: 1rem;"><span class="skill-chip">Liderazgo</span><span class="skill-chip">Trabajo en Equipo</span><span class="skill-chip">Resolución de Conflictos</span><span class="skill-chip">Comunicación Asertiva</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="competencias" class="page">
+            <div class="card"><h2><i class="fas fa-cubes"></i> Mis Competencias Profesionales</h2><p>Haz clic en cualquier carpeta para ver la información detallada de cada habilidad o evidencia.</p></div>
+            <div class="folders-grid">
+                <div class="folder-card" data-folder="java"><i class="fas fa-folder-open folder-icon" style="color: #ffcc44;"></i><h3>Programación en Java</h3><span class="folder-badge">Nivel: Intermedio</span><p>POO, estructuras de datos, aplicaciones de escritorio</p></div>
+                <div class="folder-card" data-folder="sql"><i class="fas fa-folder-open folder-icon" style="color: #ffcc44;"></i><h3>Bases de Datos SQL</h3><span class="folder-badge">Nivel: Básico</span><p>Diseño de esquemas, consultas, MySQL</p></div>
+                <div class="folder-card" data-folder="hardware"><i class="fas fa-folder-open folder-icon" style="color: #ffcc44;"></i><h3>Ensamblaje y Mantenimiento</h3><span class="folder-badge">Nivel: Avanzado</span><p>Hardware, diagnóstico, reparación de equipos</p></div>
+                <div class="folder-card" data-folder="autoconocimiento"><i class="fas fa-folder-open folder-icon" style="color: #88ffaa;"></i><h3>✨ Autoconocimiento y Metas</h3><span class="folder-badge">Desarrollo personal</span><p>Preguntas poderosas, compromisos y plan de mejora</p></div>
+                <div class="folder-card" data-folder="comunicacion"><i class="fas fa-folder-open folder-icon" style="color: #88ffaa;"></i><h3>🗣️ Estilos de Comunicación</h3><span class="folder-badge">Autodiagnóstico</span><p>Identificación de perfil reactivo y áreas de mejora</p></div>
+                <div class="folder-card" data-folder="proyecto-crisis"><i class="fas fa-folder-open folder-icon" style="color: #88ffaa;"></i><h3>🚀 Proyecto en Crisis</h3><span class="folder-badge">Resolución de conflictos</span><p>Caso práctico: equipo de desarrollo de software</p></div>
+            </div>
+        </div>
+
+        <div id="reflexion" class="page">
+            <div class="card">
+                <h2><i class="fas fa-chalkboard-user"></i> Reflexión: Liderazgo, Trabajo en Equipo y Resolución de Conflictos</h2>
+                <div class="leadership-timeline">
+                    <div class="tl-item"><div class="tl-icon"><i class="fas fa-people-arrows" style="color: #0ff;"></i></div><div><h3 style="color: #0ff;">Trabajo en Equipo</h3><p>Aprendí que un equipo no es solo un grupo, sino un ecosistema donde cada miembro aporta desde su fortaleza. Escuchar activamente y construir consensos es clave.</p></div></div>
+                    <div class="tl-item"><div class="tl-icon"><i class="fas fa-crown" style="color: #ffaa44;"></i></div><div><h3 style="color: #ffaa44;">Liderazgo</h3><p>El liderazgo se demuestra con acciones: empatía, delegación y motivación. He aprendido a liderar desde el ejemplo y la confianza.</p></div></div>
+                    <div class="tl-item"><div class="tl-icon"><i class="fas fa-handshake" style="color: #44ffaa;"></i></div><div><h3 style="color: #44ffaa;">Resolución de Conflictos</h3><p>He aplicado la escucha activa, identificación de intereses comunes y negociación ganar-ganar para mediar en situaciones difíciles.</p></div></div>
+                </div>
+                <div class="quote-block"><i class="fas fa-quote-left" style="font-size: 2rem; color: #0ff; opacity: 0.7;"></i><p style="font-size: 1.1rem;">"El liderazgo no se trata de ser el mejor, sino de hacer mejores a los demás."</p><p style="margin-top: 0.8rem;">— Selvin Alvarez</p></div>
+            </div>
+        </div>
+
+        <div id="valores" class="page">
+            <div class="card"><h2><i class="fas fa-comments"></i> Valoración de Compañeros</h2><p>Deja tu comentario y calificación sobre mi desempeño en liderazgo, trabajo en equipo y resolución de conflictos.</p></div>
+            <div class="comment-form"><h3 style="margin-bottom: 1rem;"><i class="fas fa-edit"></i> Escribe tu comentario</h3>
+                <div class="form-group"><input type="text" id="commentName" placeholder="Tu nombre completo"></div>
+                <div class="form-group"><textarea id="commentText" placeholder="Escribe aquí tu comentario..."></textarea></div>
+                <div class="form-group"><label>Tu calificación:</label><div class="rating-select" id="ratingStars"><i class="fas fa-star star-rating" data-rating="1"></i><i class="fas fa-star star-rating" data-rating="2"></i><i class="fas fa-star star-rating" data-rating="3"></i><i class="fas fa-star star-rating" data-rating="4"></i><i class="fas fa-star star-rating" data-rating="5"></i></div><input type="hidden" id="commentRating" value="5"></div>
+                <button class="btn-submit" id="submitComment"><i class="fas fa-paper-plane"></i> Publicar comentario</button>
+            </div>
+            <div id="commentsList"><div class="empty-comments" id="emptyCommentsMsg"><i class="fas fa-comment-dots" style="font-size: 3rem; opacity: 0.5;"></i><p>Todavía no hay comentarios. ¡Sé el primero!</p></div></div>
+            <div class="card"><h3><i class="fas fa-chart-line"></i> Métricas</h3><div class="metrics-grid"><div class="metric-card"><div class="metric-number" id="avgRating">0</div><p>Calificación promedio</p><div class="progress-bar-container"><div class="progress-bar" id="avgProgress"></div></div></div><div class="metric-card"><div class="metric-number" id="totalComments">0</div><p>Comentarios</p><div class="progress-bar-container"><div class="progress-bar" style="width:100%"></div></div></div><div class="metric-card"><div class="metric-number" id="fiveStarsPercent">0%</div><p>5 estrellas</p><div class="progress-bar-container"><div class="progress-bar" id="fiveStarsProgress"></div></div></div></div></div>
+        </div>
+        <footer><i class="fas fa-code-branch"></i> Portafolio de evidencias | Selvin Estuardo Alvarez Juárez | Liderazgo, Trabajo en Equipo y Resolución de Conflictos</footer>
+    </div>
+
+    <div id="sheetModal" class="sheet-overlay"><div class="sheet-card"><div class="close-sheet">&times;</div><div id="sheetContent"><h3 id="sheetTitle"></h3><div id="sheetDesc"></div><div class="tech-stack" id="sheetTech"></div><div id="sheetEvidence"></div></div></div></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        const canvas = document.getElementById('canvas-bg');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        for(let i = 0; i < particlesCount * 3; i += 3) {
+            posArray[i] = (Math.random() - 0.5) * 200;
+            posArray[i+1] = (Math.random() - 0.5) * 100;
+            posArray[i+2] = (Math.random() - 0.5) * 80;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMat = new THREE.PointsMaterial({ size: 0.2, color: 0x44aaff, transparent: true, blending: THREE.AdditiveBlending });
+        const particles = new THREE.Points(particlesGeometry, particlesMat);
+        scene.add(particles);
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.07, 64, 300), new THREE.MeshStandardMaterial({ color: 0x00ffff, emissive: 0x0066aa }));
+        scene.add(torus);
+        const ambient = new THREE.AmbientLight(0x111122);
+        scene.add(ambient);
+        const light = new THREE.PointLight(0x44aaff, 1);
+        light.position.set(4,5,6);
+        scene.add(light);
+        camera.position.z = 12;
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => { mouseX = (e.clientX/window.innerWidth)*2-1; mouseY = (e.clientY/window.innerHeight)*2-1; });
+        function animate() {
+            requestAnimationFrame(animate);
+            torus.rotation.x += 0.005;
+            torus.rotation.y += 0.01;
+            particles.rotation.y += 0.0005;
+            camera.position.x += (mouseX*0.6 - camera.position.x)*0.05;
+            camera.position.y += (-mouseY*0.4 - camera.position.y)*0.05;
+            camera.lookAt(0,0,0);
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    </script>
+
+    <script>
+        // ================== CONFIGURACIÓN DE IMÁGENES LOCALES ==================
+        // 🔻🔻🔻 CAMBIA ESTOS NOMBRES según los archivos que tengas en la carpeta "imagenes" 🔻🔻🔻
+        // Asegúrate de que los archivos existan en: ./imagenes/autoconocimiento.jpg (o .png)
+        const IMG_AUTO = "autoconocimiento.png";      // <-- tu imagen de autoconocimiento
+        const IMG_COMUN = "comunicacion.png";        // <-- tu imagen de comunicación
+        const IMG_PROY = "proyecto-crisis.jpeg";      // <-- tu imagen del proyecto crisis
+
+        const foldersData = {
+            java: { title: "☕ Programación en Java", description: "POO, estructuras de datos, aplicaciones de escritorio.", tech: ["Java","NetBeans","POO","Swing"], evidence: "📌 Evidencia: Sistema de gestión de notas para un colegio." },
+            sql: { title: "🗄️ Bases de Datos SQL", description: "Diseño de esquemas, consultas SQL, MySQL.", tech: ["MySQL","SQL","Diseño ER"], evidence: "📌 Evidencia: Diseño de base de datos para una tienda." },
+            hardware: { title: "🖥️ Ensamblaje y Mantenimiento", description: "Diagnóstico, ensamblaje, mantenimiento de equipos.", tech: ["Hardware","Diagnóstico","Mantenimiento"], evidence: "📌 Evidencia: Mantenimiento de 10 equipos en práctica profesional." },
+            autoconocimiento: {
+                title: "✨ Preguntas poderosas: Autoconocimiento y Metas", description: "Ejercicio de introspección para definir mi camino personal y profesional.", tech: ["Metas personales","Plan de acción","Compromiso","Disciplina"], image: IMG_AUTO,
+                evidence: `<strong>¿Qué quiero lograr?</strong> Estabilidad emocional y profesional, equilibrio, crecimiento.<br><br><strong>Aspectos a mejorar:</strong> Organización, confianza, disciplina, comunicación.<br><br><strong>Acciones:</strong> Plan semanal, capacitación, lectura, asertividad, salir de zona de confort.<br><br><strong>Compromisos:</strong> Ser constante, no rendirme, evaluarme cada mes, actuar con disciplina.`
+            },
+            comunicacion: {
+                title: "🗣️ Diagnóstico de Estilos de Comunicación", description: "Autoevaluación basada en escenarios de comunicación.", tech: ["Comunicación asertiva","Reactivo","Mejora continua"], image: IMG_COMUN,
+                evidence: `<strong>Resultado:</strong> Mayor puntuación en escenario 3 → Comunicación reactiva (a veces agresiva).<br><br><strong>Áreas de mejora:</strong> Medir palabras, empatizar, escuchar activamente.<br><br><strong>Estrategias:</strong> Practicar asertividad, expresar desacuerdos sin atacar, proponer alternativas.`
+            },
+            "proyecto-crisis": {
+                title: "🚀 Proyecto en Crisis: Resolución de Conflictos", description: "Caso práctico: equipo de desarrollo de software para banco internacional.", tech: ["Kanban","Reuniones semanales","Liderazgo","Trabajo en equipo"], image: IMG_PROY,
+                evidence: `<strong>Inicio:</strong> Contrato de 4 meses, tareas poco claras, errores, cliente amenaza.<br><br><strong>Soluciones:</strong> Kanban, redistribución de tareas, reuniones semanales.<br><br><strong>Resultados:</strong> Mejora en calidad, claridad de roles, ambiente positivo. Proyecto bajo control.`
+            }
+        };
+
+        const modal = document.getElementById('sheetModal');
+        const closeBtn = document.querySelector('.close-sheet');
+        const sheetTitle = document.getElementById('sheetTitle');
+        const sheetDesc = document.getElementById('sheetDesc');
+        const sheetTech = document.getElementById('sheetTech');
+        const sheetEvidence = document.getElementById('sheetEvidence');
+
+        function openFolder(folderId) {
+            const data = foldersData[folderId];
+            if (!data) return;
+            sheetTitle.innerText = data.title;
+            sheetDesc.innerText = data.description;
+            sheetTech.innerHTML = '';
+            if (data.tech) data.tech.forEach(tag => { let s=document.createElement('span'); s.className='tech-tag'; s.innerText=tag; sheetTech.appendChild(s); });
+            let imageHtml = '';
+            if (data.image && data.image !== "imagenes/autoconocimiento.jpg" && data.image !== "imagenes/comunicacion.jpg" && data.image !== "imagenes/proyecto-crisis.jpg") {
+                // Si la imagen no es el placeholder, la mostramos
+                imageHtml = `<div style="text-align:center; margin:1rem 0;"><img src="${data.image}" alt="Evidencia" style="max-width:100%; border-radius:20px; border:2px solid #0ff; box-shadow:0 0 20px rgba(0,255,255,0.3);"></div>`;
+            } else if (data.image && data.image !== "imagenes/autoconocimiento.jpg") {
+                // Si ya fue reemplazada, también la mostramos (para compatibilidad)
+                imageHtml = `<div style="text-align:center; margin:1rem 0;"><img src="${data.image}" alt="Evidencia" style="max-width:100%; border-radius:20px; border:2px solid #0ff; box-shadow:0 0 20px rgba(0,255,255,0.3);"></div>`;
+            }
+            sheetEvidence.innerHTML = `<div style="margin-top:1rem; line-height:1.5;">${imageHtml}${data.evidence}</div>`;
+            modal.classList.add('active');
+        }
+
+        function closeSheet() { modal.classList.remove('active'); }
+        document.querySelectorAll('.folder-card').forEach(f => f.addEventListener('click', () => openFolder(f.getAttribute('data-folder'))));
+        closeBtn.addEventListener('click', closeSheet);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeSheet(); });
+
+        const pages = document.querySelectorAll('.page');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        function switchPage(pageId) { pages.forEach(p=>p.classList.remove('active-page')); document.getElementById(pageId).classList.add('active-page'); navBtns.forEach(btn=>btn.classList.remove('active')); document.querySelector(`.nav-btn[data-page="${pageId}"]`).classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        navBtns.forEach(btn=>btn.addEventListener('click',()=>switchPage(btn.dataset.page)));
+        document.getElementById('exploreCompetencias')?.addEventListener('click',()=>switchPage('competencias'));
+
+        let comments = [];
+        function loadComments() { const s = localStorage.getItem('selvin_comments'); comments = s ? JSON.parse(s) : []; renderComments(); updateMetrics(); }
+        function saveComments() { localStorage.setItem('selvin_comments', JSON.stringify(comments)); }
+        function renderComments() {
+            const container = document.getElementById('commentsList');
+            const emptyMsg = document.getElementById('emptyCommentsMsg');
+            if (comments.length === 0) { if(emptyMsg) emptyMsg.style.display='block'; container.innerHTML=''; if(emptyMsg) container.appendChild(emptyMsg); return; }
+            if(emptyMsg) emptyMsg.style.display='none';
+            container.innerHTML = '';
+            comments.forEach(c => { let stars = '★'.repeat(c.rating)+'☆'.repeat(5-c.rating); let card = document.createElement('div'); card.className='comment-card'; card.innerHTML=`<div class="comment-header"><div class="comment-avatar">${c.name.charAt(0)}</div><div><div class="comment-user">${escapeHtml(c.name)}</div><div class="comment-date">${c.date}</div></div><div class="rating-stars">${stars}</div></div><div class="comment-text">${escapeHtml(c.text)}</div>`; container.appendChild(card); });
+        }
+        function updateMetrics() { let total=comments.length, avg=total?comments.reduce((s,c)=>s+c.rating,0)/total:0, five=comments.filter(c=>c.rating===5).length, percent=total?(five/total)*100:0; document.getElementById('avgRating').innerText=avg.toFixed(1); document.getElementById('totalComments').innerText=total; document.getElementById('fiveStarsPercent').innerText=Math.round(percent)+'%'; document.getElementById('avgProgress').style.width=(avg/5*100)+'%'; document.getElementById('fiveStarsProgress').style.width=percent+'%'; }
+        function addComment(n,t,r) { if(!n.trim()||!t.trim()){alert('Completa nombre y comentario.'); return false;} let now=new Date(); let dateStr=now.toLocaleDateString('es-ES')+' '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}); comments.unshift({name:n.trim(), text:t.trim(), rating:r, date:dateStr}); saveComments(); renderComments(); updateMetrics(); return true; }
+        function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+        let selectedRating=5;
+        function setupStars() { let stars=document.querySelectorAll('.star-rating'); stars.forEach(s=>{ s.addEventListener('click',()=>{ selectedRating=parseInt(s.dataset.rating); stars.forEach(st=>st.style.opacity=parseInt(st.dataset.rating)<=selectedRating?'1':'0.4'); document.getElementById('commentRating').value=selectedRating; }); s.addEventListener('mouseover',()=>{ let h=parseInt(s.dataset.rating); stars.forEach(st=>st.style.opacity=parseInt(st.dataset.rating)<=h?'1':'0.4'); }); s.addEventListener('mouseout',()=>{ stars.forEach(st=>st.style.opacity=parseInt(st.dataset.rating)<=selectedRating?'1':'0.4'); }); }); }
+        document.getElementById('submitComment')?.addEventListener('click',()=>{ let name=document.getElementById('commentName').value; let text=document.getElementById('commentText').value; if(addComment(name,text,selectedRating)){ document.getElementById('commentName').value=''; document.getElementById('commentText').value=''; alert('¡Comentario publicado!'); } });
+        loadComments(); setupStars();
+    </script>
+</body>
+</html>
